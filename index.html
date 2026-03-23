@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuiz — Multimedia & Grafika & Animacion</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: rgba(255,255,255,0.08);
+    --accent: #4f8ef7;
+    --accent2: #7c5cbf;
+    --green: #22c97a;
+    --red: #f25c6e;
+    --amber: #f5a623;
+    --text: #e8eaf0;
+    --muted: #8892a4;
+    --font: 'Sora', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(79,142,247,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(124,92,191,0.10) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* ── MAIN CARD ── */
+  .card {
+    width: 100%; max-width: 660px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2.5rem;
+    position: relative;
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── INTRO SCREEN ── */
+  #intro-screen { text-align: center; }
+  .logo-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(79,142,247,0.12);
+    border: 1px solid rgba(79,142,247,0.25);
+    border-radius: 99px;
+    padding: 6px 16px;
+    font-size: 12px; font-weight: 500;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    font-family: var(--mono);
+    letter-spacing: 0.5px;
+  }
+  .intro-title {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+    background: linear-gradient(135deg, #e8eaf0 30%, #4f8ef7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .intro-sub {
+    font-size: 14px; color: var(--muted); margin-bottom: 2rem; line-height: 1.6;
+  }
+  .info-pills {
+    display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 6px 14px;
+    font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .pill span { color: var(--text); font-weight: 500; }
+
+  .name-label {
+    font-size: 13px; color: var(--muted);
+    text-align: left; margin-bottom: 8px; display: block;
+    font-family: var(--mono);
+  }
+  .name-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-family: var(--font);
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    margin-bottom: 1.25rem;
+    transition: border-color 0.2s;
+  }
+  .name-input::placeholder { color: var(--muted); }
+  .name-input:focus { border-color: var(--accent); }
+
+  .btn-start {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: var(--font);
+    font-size: 16px; font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-start:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-start:active { transform: scale(0.98); }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz-screen { display: none; }
+
+  .quiz-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .q-counter {
+    font-family: var(--mono);
+    font-size: 13px; color: var(--muted);
+  }
+  .q-counter strong { color: var(--accent); }
+  .timer-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-family: var(--mono);
+    font-size: 13px; color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .timer-badge .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .prog-track {
+    height: 4px; background: var(--surface2);
+    border-radius: 99px; margin-bottom: 2rem; overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .topic-tag {
+    display: inline-block;
+    background: rgba(79,142,247,0.1);
+    border: 1px solid rgba(79,142,247,0.2);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 11px; font-weight: 500;
+    color: var(--accent);
+    font-family: var(--mono);
+    margin-bottom: 12px;
+    letter-spacing: 0.3px;
+  }
+  .question-text {
+    font-size: clamp(15px, 2.5vw, 18px);
+    font-weight: 500;
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    display: flex; align-items: center; gap: 12px;
+    line-height: 1.45;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: rgba(79,142,247,0.5);
+    background: rgba(79,142,247,0.07);
+    transform: translateX(3px);
+  }
+  .opt-letter {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 12px; font-weight: 500;
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .opt-btn.correct {
+    border-color: var(--green);
+    background: rgba(34,201,122,0.1);
+    animation: correctPop 0.3s ease;
+  }
+  .opt-btn.correct .opt-letter { background: var(--green); border-color: var(--green); color: #0a0e1a; }
+  .opt-btn.wrong {
+    border-color: var(--red);
+    background: rgba(242,92,110,0.1);
+  }
+  .opt-btn.wrong .opt-letter { background: var(--red); border-color: var(--red); color: #fff; }
+  .opt-btn.reveal-correct {
+    border-color: rgba(34,201,122,0.4);
+    background: rgba(34,201,122,0.05);
+  }
+  .opt-btn.reveal-correct .opt-letter { border-color: rgba(34,201,122,0.5); color: var(--green); }
+  @keyframes correctPop {
+    0%{transform:scale(1)} 40%{transform:scale(1.02)} 100%{transform:scale(1)}
+  }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 13px; line-height: 1.6;
+    display: none;
+    animation: fadeUp 0.25s ease;
+  }
+  .feedback-box.correct { background: rgba(34,201,122,0.08); border: 1px solid rgba(34,201,122,0.25); color: #7de8b3; }
+  .feedback-box.wrong   { background: rgba(242,92,110,0.08);  border: 1px solid rgba(242,92,110,0.25);  color: #f9a8b3; }
+  .feedback-box strong  { color: inherit; font-weight: 600; }
+
+  .btn-next {
+    margin-top: 1.5rem;
+    width: 100%;
+    padding: 13px;
+    background: transparent;
+    border: 1px solid rgba(79,142,247,0.4);
+    border-radius: 11px;
+    color: var(--accent);
+    font-family: var(--font);
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+    display: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-next:hover { background: rgba(79,142,247,0.08); border-color: var(--accent); }
+
+  /* ── SCORE SCREEN ── */
+  #score-screen { display: none; text-align: center; }
+
+  .score-ring-wrap {
+    position: relative;
+    width: 140px; height: 140px;
+    margin: 0 auto 1.5rem;
+  }
+  .score-ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface2); stroke-width: 10; }
+  .ring-fill {
+    fill: none; stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dasharray: 345;
+    stroke-dashoffset: 345;
+    transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);
+  }
+  .ring-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .ring-pct { font-size: 32px; font-weight: 700; line-height: 1; }
+  .ring-sub { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-top: 3px; }
+
+  .student-name-result {
+    font-size: 13px; color: var(--muted); margin-bottom: 6px;
+    font-family: var(--mono);
+  }
+  .result-title {
+    font-size: 22px; font-weight: 700; margin-bottom: 0.5rem;
+  }
+  .result-msg { font-size: 14px; color: var(--muted); margin-bottom: 1.75rem; line-height: 1.6; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+  }
+  .stat-num { font-size: 24px; font-weight: 700; font-family: var(--mono); }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  .answers-list { text-align: left; margin-bottom: 1.5rem; }
+  .answers-title {
+    font-size: 12px; color: var(--muted);
+    font-family: var(--mono); letter-spacing: 0.5px;
+    margin-bottom: 10px; text-transform: uppercase;
+  }
+  .ans-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .ans-row:last-child { border-bottom: none; }
+  .ans-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .ans-q { color: var(--text); line-height: 1.4; flex: 1; }
+  .ans-q small { color: var(--muted); display: block; margin-top: 2px; font-size: 12px; }
+
+  .btn-restart {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 12px;
+    color: #fff; font-family: var(--font);
+    font-size: 15px; font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-top: 0.5rem;
+  }
+  .btn-restart:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .sending-indicator {
+    display: none; align-items: center; justify-content: center; gap: 8px;
+    font-size: 13px; color: var(--muted); margin-top: 1rem;
+    font-family: var(--mono);
+  }
+  .sending-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); animation: pulse 0.8s infinite;
+  }
+  .sending-dot:nth-child(2) { animation-delay: 0.2s; }
+  .sending-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  .success-send {
+    display: none;
+    background: rgba(34,201,122,0.08);
+    border: 1px solid rgba(34,201,122,0.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px; color: #7de8b3;
+    margin-top: 1rem; text-align: center;
+  }
+
+  @media (max-width: 520px) {
+    .card { padding: 1.75rem 1.25rem; }
+    .stats-row { grid-template-columns: repeat(3,1fr); gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="main-card">
+
+  <!-- ══ INTRO ══ -->
+  <div id="intro-screen">
+    <div class="logo-badge">📡 Informatikë — Viti II</div>
+    <h1 class="intro-title">Multimedia,<br>Grafika & Animacion</h1>
+    <p class="intro-sub">Testo njohuritë e tua mbi multimediën, formatet grafike,<br>animacionin dhe përpunimin e videos.</p>
+    <div class="info-pills">
+      <div class="pill">🎯 <span>15 pyetje</span></div>
+      <div class="pill">⚡ <span>Opsionale</span></div>
+      <div class="pill">📊 <span>Rezultat automatik</span></div>
+    </div>
+    <label class="name-label">// emri dhe mbiemri yt</label>
+    <input class="name-input" id="student-name" type="text" placeholder="p.sh. Arta Krasniqi" autocomplete="off" />
+    <button class="btn-start" onclick="startQuiz()">Fillo Kuizin →</button>
+  </div>
+
+  <!-- ══ QUIZ ══ -->
+  <div id="quiz-screen">
+    <div class="quiz-top">
+      <div class="q-counter">Pyetja <strong id="q-num">1</strong> / 15</div>
+      <div class="timer-badge"><div class="dot"></div><span id="timer-val">—</span></div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+    <div class="topic-tag" id="q-tag"></div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="q-opts"></div>
+    <div class="feedback-box" id="feedback"></div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Pyetja tjetër →</button>
+  </div>
+
+  <!-- ══ SCORE ══ -->
+  <div id="score-screen">
+    <div class="student-name-result" id="result-name"></div>
+    <div class="score-ring-wrap">
+      <svg viewBox="0 0 120 120" width="140" height="140">
+        <circle class="ring-bg" cx="60" cy="60" r="55"/>
+        <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="55"/>
+      </svg>
+      <div class="ring-label">
+        <div class="ring-pct" id="ring-pct"></div>
+        <div class="ring-sub">pikë</div>
+      </div>
+    </div>
+    <h2 class="result-title" id="result-title"></h2>
+    <p class="result-msg" id="result-msg"></p>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="sc-ok" style="color:var(--green)"></div>
+        <div class="stat-lbl">Saktë</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="sc-no" style="color:var(--red)"></div>
+        <div class="stat-lbl">Gabim</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="sc-pct"></div>
+        <div class="stat-lbl">Rezultat</div>
+      </div>
+    </div>
+    <div class="answers-list">
+      <div class="answers-title">// rishikim i përgjigjeve</div>
+      <div id="ans-list"></div>
+    </div>
+    <div class="sending-indicator" id="sending-ind">
+      <div class="sending-dot"></div><div class="sending-dot"></div><div class="sending-dot"></div>
+      <span>Duke dërguar rezultatin...</span>
+    </div>
+    <div class="success-send" id="success-send">✓ Rezultati u ruajt me sukses!</div>
+    <button class="btn-restart" onclick="restartQuiz()">Rifillo Kuizin →</button>
+  </div>
+
+</div><!-- /card -->
+
+<script>
+// ══════════════════════════════════════════════════
+//  KONFIGURO KËTU — Google Apps Script Web App URL
+//  Shiko udhëzimin HTML të dërguar nga mësuese/i
+// ══════════════════════════════════════════════════
+const GOOGLE_SCRIPT_URL = "https://formspree.io/f/mvzwjydo";
+
+const questions = [
+  { tag:"Multimedia", text:"Çfarë përfshin koncepti 'multimedia'?",
+    opts:["Vetëm tekst dhe figura statike","Kombinim i tekstit, zërit, imazhit, animacionit dhe videos","Vetëm skedarë audio dhe video","Programe për redaktim dokumentesh"],
+    ans:1, exp:"Multimedia përfshin kombinimin e tekstit, zërit, imazheve, animacionit dhe videos në një mjedis të integruar interaktiv." },
+  { tag:"Hipermedia", text:"Hipermedia ndryshon nga multimedia sepse:",
+    opts:["Përdor vetëm video","Nuk ka elemente interaktive","Lidh nyjet e informacionit me hiper-lidhje (hyperlinks)","Funksionon vetëm offline"],
+    ans:2, exp:"Hipermedia është multimedia e zgjeruar me hiper-lidhje që lejojnë lundrimin jo-linear midis nyjave të ndryshme të informacionit." },
+  { tag:"Formate skedarësh", text:"Cili format i mëposhtëm është format grafik me humbje cilësie (lossy)?",
+    opts:["PNG","BMP","JPEG","GIF"],
+    ans:2, exp:"JPEG është format me kompresim lossy — heq disa të dhëna gjatë ruajtjes për të zvogëluar madhësinë e skedarit, duke ulur pak cilësinë." },
+  { tag:"Formate grafike", text:"Formati PNG preferohet ndaj JPEG kur:",
+    opts:["Duam madhësi skedari sa më të vogël","Kemi nevojë për transparencë dhe cilësi pa humbje","Dëshirojmë të ruajmë animacione","Punojmë me skedarë audio"],
+    ans:1, exp:"PNG mbështet transparencën (kanalin alfa) dhe është format lossless — i përshtatshëm për logot dhe grafikën me skaje të mprehta." },
+  { tag:"Formate grafike", text:"Cili format grafik mbështet animacion dhe është i kufizuar në 256 ngjyra?",
+    opts:["BMP","JPEG","PNG","GIF"],
+    ans:3, exp:"GIF mbështet animacione të thjeshta dhe është i kufizuar në 256 ngjyra, duke e bërë të përshtatshëm për grafika të thjeshta." },
+  { tag:"Program grafik", text:"Në programet për grafikë, 'selektimi' është veglë që:",
+    opts:["Fshin pjesë të figurës","Zgjidh dhe nxjerr në pah një zonë të figurës për t'u redaktuar","Ndryshon ngjyrën e sfondit","Rrit zmadhimin e ekranit"],
+    ans:1, exp:"Vegla e selektimit lejon zgjedhjen e një zone specifike të figurës për ta kopjuar, lëvizur, fshirë ose aplikuar efekte vetëm mbi atë zonë." },
+  { tag:"Gradienti", text:"Gradienti në grafikë kompjuterike është:",
+    opts:["Kalim gradual nga një ngjyrë në tjetrën","Mjeti për fshirje të figurave","Lloj animacioni special","Format i skedarëve grafik"],
+    ans:0, exp:"Gradienti është kalim i butë dhe gradual nga një ngjyrë ose ton në tjetrin, duke krijuar efekte tridimensionale ose dekorative." },
+  { tag:"Animacion", text:"Cila është karakteristika kryesore e animacionit kompjuterik?",
+    opts:["Është gjithmonë i realizuar me dorë","Krijohet nga sekuenca e fotogrameve (frames) që luhen me shpejtësi","Kërkon detyrimisht internet","Mund të ruhet vetëm si MP3"],
+    ans:1, exp:"Animacioni kompjuterik krijohet duke shfaqur shpejt një sekuencë imazhesh (frames) — zakonisht 24–60 fps — duke krijuar iluzionin e lëvizjes." },
+  { tag:"Llojet e animacionit", text:"Animacioni 'frame-by-frame' karakterizohet nga:",
+    opts:["Kompjuteri gjeneron automatikisht të gjitha fotogramet","Çdo fotogram vizatohet individualisht nga artisti","Përdor vetëm objekte 3D","Nuk kërkon asnjë softuer special"],
+    ans:1, exp:"Në animacionin frame-by-frame, çdo fotogram krijohet individualisht — metodë klasike që kërkon punë intensive por jep kontroll të plotë artistik." },
+  { tag:"Tweening", text:"Në animacion, 'tweening' do të thotë:",
+    opts:["Fshirja e fotogrameve të tepërta","Kompjuteri gjeneron fotogramet midis dy keyframe-ve automatikisht","Ndryshimi i rezolucionit të videos","Bashkimi i dy animacioneve të ndryshme"],
+    ans:1, exp:"Tweening është procesi ku softueri llogarit dhe gjeneron automatikisht fotogramet ndërmjetëse midis dy keyframe-ve, duke kursyer kohë dhe punë." },
+  { tag:"Shtresat (Layers)", text:"Pse përdoren shtresat (layers) në programet grafike dhe të animacionit?",
+    opts:["Vetëm për të zvogëluar madhësinë e skedarit","Lejojnë redaktimin e pavarur të elementeve pa ndikuar njëri-tjetrin","Ndryshojnë formatin e eksportimit","Aktivizojnë tingullin në animacion"],
+    ans:1, exp:"Shtresat lejojnë organizimin e elementeve të ndara — mund të modifikosh sfondin pa prekur karakterin, ose animosh objekte të pavarura njëkohësisht." },
+  { tag:"Formate video", text:"Cili nga këto është format skedari video?",
+    opts:["MP3","JPEG","MP4","PNG"],
+    ans:2, exp:"MP4 (MPEG-4) është format video i përhapur gjerësisht, i njohur për kompresim eficient dhe cilësi të mirë. MP3 është audio, JPEG dhe PNG janë imazhe." },
+  { tag:"Rendering", text:"Procesi i 'rendering' në video dhe animacion nënkupton:",
+    opts:["Ngarkimin e videos në internet","Llogaritjen kompjuterike që kthen skenën 3D ose animacionin në skedar final video","Fshirjen e skenave të papëlqyera","Ndryshimin e tingullit të videos"],
+    ans:1, exp:"Rendering është procesi ku kompjuteri llogarit çdo piksel të skenës — me ndriçimin, hijet dhe efektet — duke prodhuar fotogramet e videoun final." },
+  { tag:"Formate audio", text:"Cili format audio është me kompresim lossy dhe më i popullarizuari?",
+    opts:["WAV","FLAC","MP3","AIFF"],
+    ans:2, exp:"MP3 aplikon kompresim lossy duke hequr frekuencat pak të dëgjueshme nga njeriu, duke arritur madhësi shumë të vogël skedari me cilësi të pranueshme." },
+  { tag:"Konvertuesit", text:"Çfarë bëjnë programet 'konvertues' (converters) të skedarëve multimedia?",
+    opts:["Fshijnë metadata e skedarëve","Ndryshojnë formatin e skedarit nga një lloj në tjetrin (p.sh. MP4 → AVI)","Krijojnë animacione automatikisht","Kompresojnë vetëm skedarët tekstualë"],
+    ans:1, exp:"Konvertuesit transformojnë skedarët nga një format në tjetrin — p.sh. nga MP4 në AVI, ose nga PNG në JPEG — për pajtueshmëri me platforma dhe pajisje të ndryshme." }
+];
+
+const letters = ['A','B','C','D'];
+let studentName = '';
+let current = 0;
+let userAnswers = [];
+let timerInterval = null;
+let seconds = 0;
+
+function startQuiz() {
+  const inp = document.getElementById('student-name').value.trim();
+  if (!inp) { document.getElementById('student-name').focus(); document.getElementById('student-name').style.borderColor='var(--red)'; return; }
+  studentName = inp;
+  document.getElementById('intro-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  current = 0; userAnswers = []; seconds = 0;
+  startTimer();
+  renderQuestion();
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = Math.floor(seconds/60).toString().padStart(2,'0');
+    const s = (seconds%60).toString().padStart(2,'0');
+    document.getElementById('timer-val').textContent = m+':'+s;
+  }, 1000);
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-num').textContent = current+1;
+  document.getElementById('prog-fill').style.width = ((current+1)/questions.length*100)+'%';
+  document.getElementById('q-tag').textContent = q.tag;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+
+  const optsEl = document.getElementById('q-opts');
+  optsEl.innerHTML = '';
+  q.opts.forEach((o,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${o}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    optsEl.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx) {
+  const q = questions[current];
+  userAnswers[current] = idx;
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+  if (idx === q.ans) {
+    btns[idx].classList.add('correct');
+    fb.className = 'feedback-box correct';
+    fb.innerHTML = `<strong>✓ Saktë!</strong> ${q.exp}`;
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.ans].classList.add('reveal-correct');
+    fb.className = 'feedback-box wrong';
+    fb.innerHTML = `<strong>✗ Jo saktë.</strong> ${q.exp}`;
+  }
+  fb.style.display = 'block';
+
+  const btnNext = document.getElementById('btn-next');
+  btnNext.style.display = 'block';
+  if (current === questions.length-1) btnNext.textContent = 'Shiko Rezultatin →';
+  else btnNext.textContent = 'Pyetja tjetër →';
+}
+
+function nextQuestion() {
+  if (current < questions.length-1) {
+    current++;
+    renderQuestion();
+  } else {
+    showScore();
+  }
+}
+
+function showScore() {
+  clearInterval(timerInterval);
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('score-screen').style.display = 'block';
+
+  let correct = 0;
+  questions.forEach((q,i) => { if (userAnswers[i] === q.ans) correct++; });
+  const wrong = questions.length - correct;
+  const pct = Math.round(correct/questions.length*100);
+
+  const m = Math.floor(seconds/60).toString().padStart(2,'0');
+  const s = (seconds%60).toString().padStart(2,'0');
+
+  document.getElementById('result-name').textContent = '// ' + studentName;
+  document.getElementById('sc-ok').textContent = correct;
+  document.getElementById('sc-no').textContent = wrong;
+  document.getElementById('sc-pct').textContent = pct+'%';
+  document.getElementById('ring-pct').textContent = pct+'%';
+
+  const ringColor = pct>=80?'#22c97a': pct>=60?'#f5a623':'#f25c6e';
+  const ring = document.getElementById('ring-fill');
+  ring.style.stroke = ringColor;
+  ring.style.strokeDashoffset = 345 - (345*pct/100);
+
+  let title, msg;
+  if (pct>=90){ title="Shkëlqyeshëm! 🏆"; msg="Rezultat fantastik! Ke zotëruar plotësisht temat e multimediës dhe grafikes."; }
+  else if (pct>=75){ title="Shumë mirë! ⭐"; msg="Rezultat i lartë. Ka disa pika të vogla ku mund të forcohesh edhe më shumë."; }
+  else if (pct>=60){ title="Mirë! 👍"; msg="Ke bazat e mira. Rishiko temat ku ke gabuar dhe do të arrish edhe më lart."; }
+  else { title="Vazhdo të studiosh! 📚"; msg="Ka nevojë për rishikim të materialit. Kthehu te shënimet dhe provo sërish!"; }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+
+  const list = document.getElementById('ans-list');
+  list.innerHTML = '';
+  questions.forEach((q,i) => {
+    const ok = userAnswers[i] === q.ans;
+    const row = document.createElement('div');
+    row.className = 'ans-row';
+    row.innerHTML = `<span class="ans-icon">${ok?'✅':'❌'}</span>
+      <div class="ans-q">${q.text}
+        <small>${ok ? '✓ '+q.opts[q.ans] : '✗ Ti: '+(userAnswers[i]!==undefined?q.opts[userAnswers[i]]:'—')+' · Saktë: '+q.opts[q.ans]}</small>
+      </div>`;
+    list.appendChild(row);
+  });
+
+  sendResults(studentName, correct, wrong, pct, m+':'+s);
+}
+
+function sendResults(name, correct, wrong, pct, time) {
+  document.getElementById('sending-ind').style.display = 'flex';
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
+    body: JSON.stringify({
+      emri: name,
+      sakte: correct,
+      gabim: wrong,
+      rezultat: pct + "%",
+      koha: time,
+      data: new Date().toLocaleString('sq')
+    })
+  })
+  .then(r => r.json())
+  .then(() => {
+    document.getElementById('sending-ind').style.display = 'none';
+    document.getElementById('success-send').style.display = 'block';
+  })
+  .catch(() => {
+    document.getElementById('sending-ind').style.display = 'none';
+    document.getElementById('success-send').style.display = 'block';
+  });
+}
+
+function restartQuiz() {
+  document.getElementById('score-screen').style.display = 'none';
+  document.getElementById('intro-screen').style.display = 'block';
+  document.getElementById('student-name').value = '';
+  document.getElementById('student-name').style.borderColor = '';
+  document.getElementById('success-send').style.display = 'none';
+}
+</script>
+</body>
+</html>
